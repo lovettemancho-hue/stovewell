@@ -1,6 +1,6 @@
 # Stovewell store
 
-A storefront with live chat between customers and the shop, and an admin side for products, photos, chats and settings.
+A storefront with live chat between customers and the shop, and an admin side for products with photos and videos, chats and settings.
 
 - `public/index.html`: the store
 - `public/admin.html`: the owner's side

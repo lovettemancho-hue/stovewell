@@ -1,6 +1,6 @@
 import { D, live, SHOP0, $, esc, cash as money, when, bubble } from './data.js';
 import { ART } from './samples.js';
-let P = [], C = [], SHOP = { ...SHOP0 }, tab = 'chats', open = null, offMsgs = null, edit = null, blob = null, del = null, ready = false, known = {}, tm;
+let P = [], C = [], SHOP = { ...SHOP0 }, tab = 'chats', open = null, offMsgs = null, edit = null, del = null, ready = false, known = {}, tm;
 const pic = p => p?.photo ? `<img class="th" src="${esc(p.photo)}" alt="">` : `<svg class="th" viewBox="0 0 200 180" aria-hidden="true">${p ? (Object.hasOwn(ART, p.art) ? ART[p.art] : ART.box) : ''}</svg>`;
 const toast = t => { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(tm); tm = setTimeout(() => $('toast').hidden = true, 5000); };
 const guard = async (b, f, fail) => { b.disabled = true; try { await f(); } catch (e) { fail(e); } b.disabled = false; };
@@ -30,23 +30,46 @@ function onChats(cs) {
 /* Products */
 function drawProducts() { $('rows').innerHTML = P.map(p => `<div class="row">${pic(p)}<div><strong>${esc(p.name)}</strong><br>${esc(money(p.price, SHOP.currency))}, ${p.stock > 0 ? esc(p.stock) + ' in stock' : '<span style="color:var(--bad)">out of stock</span>'}</div><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:end"><button class="plain" data-edit="${esc(p.id)}">Edit</button><button class="plain bad" data-del="${esc(p.id)}">Delete</button></div></div>`).join('') || '<p>No products yet. Add the first one with its photo.</p>'; }
 const F = { fName: 'name', fPrice: 'price', fStock: 'stock', fCat: 'cat', fFuel: 'fuel', fArea: 'area', fText: 'text' };
-function form(p) { edit = p?.id || null; blob = null; $('pf').reset(); $('pTitle').textContent = p ? 'Edit product' : 'Add product'; $('fNote').textContent = ''; if (p) for (const k in F) $(k).value = p[F[k]] ?? ''; $('prev').innerHTML = pic(p); $('pd').showModal(); }
+let media = [];
+const MAX = 8, MB = 60;
+function drawMedia() {
+  $('prev').innerHTML = media.map((m, i) => `<div>${m.preview || m.poster || m.type === 'image' ? `<img class="th" src="${esc(m.preview || m.poster || m.url)}" alt="">` : '<svg class="th" viewBox="0 0 96 96"><path fill="#14275c" d="M36 28l32 20-32 20z"/></svg>'}${m.type === 'video' ? '<span>Video</span>' : ''}<button type="button" class="plain bad" data-rm="${i}" aria-label="Remove item ${i + 1}">Remove</button></div>`).join('');
+}
+$('prev').onclick = e => { const b = e.target.closest('button'); if (b) { media.splice(+b.dataset.rm, 1); drawMedia(); } };
+function form(p) { edit = p?.id || null; media = (p?.media || (p?.photo ? [{ type: 'image', url: p.photo }] : [])).slice(); $('pf').reset(); $('pTitle').textContent = p ? 'Edit product' : 'Add product'; $('fNote').textContent = ''; if (p) for (const k in F) $(k).value = p[F[k]] ?? ''; drawMedia(); $('pd').showModal(); }
 $('add').onclick = () => form(null); $('cancel').onclick = () => $('pd').close();
 $('rows').onclick = e => { const d = e.target.closest('button')?.dataset; if (d?.edit) form(P.find(p => p.id === d.edit)); if (d?.del) { del = d.del; $('dTitle').textContent = `Delete ${P.find(p => p.id === del).name}?`; $('dd').showModal(); } };
 $('dNo').onclick = () => $('dd').close();
 $('dYes').onclick = () => guard($('dYes'), async () => { await D.deleteProduct(del); $('dd').close(); toast('Product deleted.'); }, () => toast('That did not delete. Try again.'));
-// Phone photos are large, so shrink them before upload.
+// Phone photos are large, so shrink them before upload. Videos go up as they are, with a still frame as the preview.
+function shrink(src, w, h) {
+  const k = Math.min(1, D.photoSize / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(src, 0, 0, c.width, c.height);
+  return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('blank')), 'image/jpeg', .82));
+}
+const frame = f => new Promise((ok, no) => {
+  const v = document.createElement('video'), u = URL.createObjectURL(f), end = (g, x) => { clearTimeout(t); URL.revokeObjectURL(u); g(x); }, t = setTimeout(() => end(ok, null), 8000);
+  v.muted = v.playsInline = true; v.preload = 'auto'; v.onerror = () => end(no, new Error('unplayable'));
+  v.onloadeddata = () => { v.currentTime = Math.min(.5, (v.duration || 1) / 2); }; v.onseeked = () => (v.videoWidth ? shrink(v, v.videoWidth, v.videoHeight) : Promise.reject()).then(b => end(ok, b), () => end(ok, null)); v.src = u; v.load();
+});
 $('fPhoto').onchange = async () => {
-  const f = $('fPhoto').files[0]; blob = null; $('fNote').textContent = ''; if (!f) return;
-  try {
-    const b = await createImageBitmap(f), k = Math.min(1, D.photoSize / Math.max(b.width, b.height)), c = document.createElement('canvas');
-    c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(b, 0, 0, c.width, c.height);
-    blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .82)); $('prev').innerHTML = `<img class="th" alt="" src="${c.toDataURL('image/jpeg', .6)}">`;
-  } catch { $('fPhoto').value = ''; $('fNote').textContent = 'This photo cannot be read. Use a JPG or PNG.'; }
+  const fs = [...$('fPhoto').files], bad = [], save = $('pf').querySelector('.buy'); $('fPhoto').value = ''; $('fNote').textContent = ''; save.disabled = true;
+  for (const f of fs) {
+    if (media.length >= MAX) { bad.push(`Only ${MAX} photos and videos fit on one product.`); break; }
+    try {
+      if (f.type.startsWith('video/')) {
+        if (!/^video\/(mp4|webm|quicktime)$/.test(f.type)) { bad.push(`${f.name}: use an MP4 video.`); continue; }
+        if (f.size > MB * 1048576) { bad.push(`${f.name} is over ${MB} MB. Trim it or record a shorter one.`); continue; }
+        const p = await frame(f); media.push({ type: 'video', blob: f.slice(0, f.size, f.type), posterBlob: p, preview: p && URL.createObjectURL(p) });
+      } else { const b = await createImageBitmap(f), j = await shrink(b, b.width, b.height); media.push({ type: 'image', blob: j, preview: URL.createObjectURL(j) }); }
+    } catch { bad.push(f.type.startsWith('video/') ? `${f.name} cannot be played. Save it as an MP4 and try again.` : `${f.name} cannot be read. Use a JPG or PNG.`); }
+    drawMedia();
+  }
+  $('fNote').textContent = bad.join(' '); save.disabled = false;
 };
 $('pf').onsubmit = e => {
   e.preventDefault(); const v = {}; for (const k in F) v[F[k]] = ['fPrice', 'fStock', 'fArea'].includes(k) ? +$(k).value || 0 : $(k).value.trim();
-  guard($('pf').querySelector('.buy'), async () => { await D.saveProduct(edit, v, blob); $('pd').close(); toast('Product saved.'); }, e => $('fNote').textContent = live ? 'The product was not saved. Check your connection and try again.' : e.message);
+  guard($('pf').querySelector('.buy'), async () => { const b = $('pf').querySelector('.buy'); try { await D.saveProduct(edit, v, media, n => b.textContent = `Uploading ${Math.round(n * 100)}%`); } finally { b.textContent = 'Save product'; } $('pd').close(); toast('Product saved.'); }, e => $('fNote').textContent = live ? 'The product was not saved. Check your connection and try again.' : e.message);
 };
 
 /* Settings and sign-in */

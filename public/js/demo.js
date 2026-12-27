@@ -26,13 +26,22 @@ export async function send(id, from, text, items) {
 }
 export async function markRead(id, who) { const s = load(), c = s.chats.find(c => c.id === id), k = who === 'shop' ? 'unreadShop' : 'unreadCustomer'; if (c?.[k]) { c[k] = 0; save(s); } }
 export async function setBlocked(id, v) { const s = load(); s.chats.find(c => c.id === id).blocked = v; save(s); }
-export async function saveProduct(id, data, blob) {
-  const s = load(), old = s.products.find(p => p.id === id), p = { ...old, ...data, id: id || 'p' + Date.now() };
-  if (blob) p.photo = await new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(blob); });
+const idb = (mode, f) => new Promise((ok, no) => { const o = indexedDB.open('stovewell-demo', 1); o.onupgradeneeded = () => o.result.createObjectStore('v'); o.onerror = () => no(o.error); o.onsuccess = () => { const q = f(o.result.transaction('v', mode).objectStore('v')); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }; });
+const dataUrl = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(b); });
+export async function saveProduct(id, data, media, progress) {
+  const out = []; let n = 0;
+  for (const m of media) {
+    if (!m.blob) out.push({ type: m.type, url: m.url, poster: m.poster || '' });
+    else if (m.type === 'image') out.push({ type: 'image', url: await dataUrl(m.blob), poster: '' });
+    else { const k = 'v' + Date.now() + n; await idb('readwrite', s => s.put(m.blob, k)); out.push({ type: 'video', url: k, poster: m.posterBlob ? await dataUrl(m.posterBlob) : '' }); }
+    progress(++n / media.length);
+  }
+  const s = load(), old = s.products.find(p => p.id === id), p = { ...old, ...data, id: id || 'p' + Date.now(), media: out, photo: out.find(m => m.type === 'image')?.url || out.find(m => m.poster)?.poster || '' }, before = JSON.stringify(s);
   if (old) s.products[s.products.indexOf(old)] = p; else s.products.unshift(p);
-  if (!save(s)) throw new Error('This browser has no room left for demo photos.');
+  if (!save(s)) { save(JSON.parse(before)); throw new Error('This browser has no room left for demo photos. Remove a few and try again.'); }
 }
-export async function deleteProduct(id) { const s = load(); s.products = s.products.filter(p => p.id !== id); save(s); }
+export async function deleteProduct(id) { const s = load(), p = s.products.find(p => p.id === id); s.products = s.products.filter(p => p.id !== id); save(s); for (const m of p?.media || []) if (m.type === 'video') idb('readwrite', s => s.delete(m.url)).catch(() => {}); }
+export const mediaUrl = async m => m.type === 'video' ? URL.createObjectURL(await idb('readonly', s => s.get(m.url))) : m.url;
 export async function saveSettings(v) { const s = load(); s.settings = { ...s.settings, ...v }; save(s); }
 export const onAdmin = cb => { cb({ email: 'demo' }); };
 export const login = async () => {}, logout = async () => {};

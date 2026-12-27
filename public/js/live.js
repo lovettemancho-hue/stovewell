@@ -26,18 +26,29 @@ export async function startChat({ name, phone }) {
 export const send = (id, from, text, items) => addDoc(collection(db, 'chats', id, 'messages'), { from, text, at: serverTimestamp(), ...(items && { items }) });
 export const markRead = (id, who) => updateDoc(doc(db, 'chats', id), { [who === 'shop' ? 'unreadShop' : 'unreadCustomer']: 0 });
 export const setBlocked = (id, blocked) => updateDoc(doc(db, 'chats', id), { blocked });
-export async function saveProduct(id, data, blob) {
-  const r = id ? doc(db, 'products', id) : doc(collection(db, 'products')), v = { ...data };
-  if (blob) {
-    const S = await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js'), st = S.getStorage(app);
-    if (cfg.emulators) S.connectStorageEmulator(st, '127.0.0.1', 9199);
-    const f = S.ref(st, `products/${r.id}/${Date.now()}.jpg`);
-    await S.uploadBytes(f, blob, { contentType: 'image/jpeg', cacheControl: 'public,max-age=31536000' });
-    v.photo = await S.getDownloadURL(f);
-  }
-  if (id) await updateDoc(r, v); else await setDoc(r, { ...v, createdAt: serverTimestamp() });
+async function store() {
+  const S = await import('https://www.gstatic.com/firebasejs/13.5.1/firebase-storage.js'), st = S.getStorage(app);
+  if (cfg.emulators && !store.on) { S.connectStorageEmulator(st, '127.0.0.1', 9199); store.on = 1; }
+  return { S, st };
 }
-export const deleteProduct = id => deleteDoc(doc(db, 'products', id));
+const drop = async urls => { if (!urls.length) return; const { S, st } = await store(); await Promise.allSettled(urls.map(u => S.deleteObject(S.ref(st, u)))); };
+const urlsOf = p => [p?.photo, ...(p?.media || []).flatMap(m => [m.url, m.poster])].filter(Boolean);
+// media: saved items {type,url,poster} mixed with new ones that carry a blob (and posterBlob for videos).
+export async function saveProduct(id, data, media, progress) {
+  const r = id ? doc(db, 'products', id) : doc(collection(db, 'products')), old = id ? (await getDoc(r)).data() : null;
+  const total = media.reduce((a, m) => a + (m.blob?.size || 0) + (m.posterBlob?.size || 0), 0); let done = 0, n = 0; const out = [];
+  const put = async blob => {
+    const { S, st } = await store(), ext = { 'image/jpeg': 'jpg', 'video/mp4': 'mp4', 'video/webm': 'webm', 'video/quicktime': 'mov' }[blob.type];
+    const f = S.ref(st, `products/${r.id}/${Date.now()}-${n++}.${ext}`), t = S.uploadBytesResumable(f, blob, { contentType: blob.type, cacheControl: 'public,max-age=31536000' });
+    t.on('state_changed', s => progress((done + s.bytesTransferred) / total)); await t; done += blob.size; return S.getDownloadURL(f);
+  };
+  for (const m of media) { if (!m.blob) { out.push({ type: m.type, url: m.url, poster: m.poster || '' }); continue; } const poster = m.posterBlob ? await put(m.posterBlob) : ''; out.push({ type: m.type, url: await put(m.blob), poster }); }
+  const v = { ...data, media: out, photo: out.find(m => m.type === 'image')?.url || out.find(m => m.poster)?.poster || '' };
+  if (id) await updateDoc(r, v); else await setDoc(r, { ...v, createdAt: serverTimestamp() });
+  const kept = urlsOf(v); await drop([...new Set(urlsOf(old))].filter(u => !kept.includes(u)));
+}
+export async function deleteProduct(id) { const r = doc(db, 'products', id), p = (await getDoc(r)).data(); await deleteDoc(r); await drop([...new Set(urlsOf(p))]); }
+export const mediaUrl = async m => m.url;
 export const saveSettings = v => setDoc(doc(db, 'settings/shop'), v, { merge: true });
 // cb gets the user when they are an admin, false when signed in without admin rights, null when signed out.
 export const onAdmin = cb => onAuthStateChanged(auth, async u => { if (!u) return cb(null); try { cb((await getDoc(doc(db, 'admins', u.uid))).exists() ? u : false); } catch { cb(false); } });

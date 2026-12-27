@@ -22,7 +22,7 @@ function list() {
   const act = fu.length + (+$('area').value > 0) + (+$('max').value < top) + $('stock').checked; $('fBtn').textContent = act ? `Filters (${act})` : 'Filters';
   $('on').innerHTML = act ? fu.map(f => `<button class="plain" data-off="${esc(f)}" aria-label="Remove ${esc(f)} filter">Fuel: <strong>${esc(f)}</strong> ×</button>`).join('') + '<button class="plain all" data-all>Clear all</button>' : '';
   document.querySelectorAll('[data-cat]').forEach(b => b.setAttribute('aria-pressed', b.dataset.cat === cat));
-  $('grid').innerHTML = r.map(p => `<article class="card"><button class="pic" data-open="${esc(p.id)}" aria-label="View ${esc(p.name)}">${pic(p)}</button><div><h3>${esc(p.name)}</h3><small>${p.area ? `${esc(p.fuel)}, heats up to ${esc(p.area)} m²` : esc(p.cat)}</small><span class="price">${esc(cash(p.price))}</span>${btn(p)}</div></article>`).join('') || `<p>${P.length ? 'Nothing matches. Clear a filter or try another word.' : 'No products yet.'}</p>`;
+  $('grid').innerHTML = r.map(p => `<article class="card"><button class="pic" data-open="${esc(p.id)}" aria-label="View ${esc(p.name)}">${pic(p)}${p.media?.some(m => m.type === 'video') ? '<span class="vid">Video</span>' : ''}</button><div><h3>${esc(p.name)}</h3><small>${p.area ? `${esc(p.fuel)}, heats up to ${esc(p.area)} m²` : esc(p.cat)}</small><span class="price">${esc(cash(p.price))}</span>${btn(p)}</div></article>`).join('') || `<p>${P.length ? 'Nothing matches. Clear a filter or try another word.' : 'No products yet.'}</p>`;
 }
 const inCart = () => Object.keys(cart).filter(i => by(i) && cart[i] > 0);
 function drawCart() {
@@ -32,6 +32,16 @@ function drawCart() {
   try { localStorage.setItem('stovewell-cart', JSON.stringify(cart)); } catch {}
 }
 function change(i, d) { cart[i] = Math.max(0, Math.min((cart[i] || 0) + d, by(i).stock)); if (!cart[i]) delete cart[i]; drawCart(); }
+/* Photos and videos in the product window */
+let shown = null;
+const thumbs = p => p.media?.length > 1 ? `<div id="thumbs">${p.media.map((m, i) => `<button data-view="${i}" aria-label="${m.type === 'video' ? 'Video' : 'Photo'} ${i + 1}">${m.type === 'image' || m.poster ? `<img src="${esc(m.poster || m.url)}" alt="">` : ''}${m.type === 'video' ? '<span class="vid">Video</span>' : ''}</button>`).join('')}</div>` : '';
+async function view(i) {
+  const p = shown, m = p.media[i], el = document.createElement(m.type === 'video' ? 'video' : 'img');
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === String(i)));
+  if (m.type === 'video') { el.controls = el.playsInline = true; el.preload = 'none'; if (m.poster) el.poster = m.poster; else el.preload = 'metadata'; } else el.alt = p.name;
+  try { el.src = await D.mediaUrl(m); } catch { return; }
+  if (shown === p && $('pd').open) $('big').replaceChildren(el);
+}
 const toShop = () => $('shop').scrollIntoView();
 document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -41,8 +51,10 @@ document.addEventListener('click', e => {
   if (d.add) { change(d.add, 1); $('pd').close(); if (!$('cd').open) $('cd').showModal(); }
   if (d.q) change(d.q, +d.d);
   if ('close' in d) b.closest('dialog').close();
-  if (d.open) { const p = by(d.open); $('pt').textContent = p.name; $('pb').innerHTML = `<div class="pic">${pic(p)}</div><div><p class="price">${esc(cash(p.price))}</p><p>${esc(p.text)}</p><dl>${p.area ? `<dt>Fuel</dt><dd>${esc(p.fuel)}</dd><dt>Heats up to</dt><dd>${esc(p.area)} m²</dd>` : ''}<dt>In stock</dt><dd>${esc(p.stock)}</dd></dl>${btn(p)}</div>`; $('pd').showModal(); }
+  if (d.open) { const p = by(d.open); $('pt').textContent = p.name; $('pb').innerHTML = `<div><div class="pic" id="big">${pic(p)}</div>${thumbs(p)}</div><div><p class="price">${esc(cash(p.price))}</p><p>${esc(p.text)}</p><dl>${p.area ? `<dt>Fuel</dt><dd>${esc(p.fuel)}</dd><dt>Heats up to</dt><dd>${esc(p.area)} m²</dd>` : ''}<dt>In stock</dt><dd>${esc(p.stock)}</dd></dl>${btn(p)}</div>`; $('pd').showModal(); shown = p; if (p.media?.length) view(0); }
+  if (d.view) view(+d.view);
 });
+$('pd').addEventListener('close', () => { $('big')?.replaceChildren(); });
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 $('cartBtn').onclick = () => $('cd').showModal();
 $('fBtn').onclick = () => $('fBtn').setAttribute('aria-expanded', $('filters').classList.toggle('open'));

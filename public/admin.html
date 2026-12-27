@@ -30,7 +30,7 @@ main{overflow-y:auto}.page{max-width:1100px;margin:auto;padding:24px 16px 60px}.
 .row{display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}.th{width:72px;height:72px;background:#f0f2f7;border-radius:6px;display:block;object-fit:contain}
 .head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 dialog{border:0;padding:20px;background:var(--bg);color:var(--ink);width:min(620px,calc(100% - 20px));border-radius:10px;max-height:94dvh;overflow:auto}dialog::backdrop{background:#0a1020b3}
-#pf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#pf .full{grid-column:1/-1}.up{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center}.up .th{width:120px;height:120px}
+#pf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#pf .full{grid-column:1/-1}#prev{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px}#prev div{position:relative;width:96px}#prev .th{width:96px;height:96px}#prev button{width:100%;margin-top:4px;padding:0;font-size:14px}#prev span{position:absolute;left:4px;top:4px;background:#14275c;color:#fff;border-radius:4px;padding:0 6px;font-size:13px}
 #toast{position:fixed;left:50%;transform:translateX(-50%);top:104px;background:#1d2430;color:#fff;border:1px solid #fff5;padding:12px 18px;border-radius:8px;z-index:9;max-width:calc(100% - 32px)}
 </style></head><body>
 <header id="bar" hidden><h1 id="shopName">Store admin</h1><nav aria-label="Sections"><button data-tab="chats">Chats <span class="dot" id="unread" hidden></span></button><button data-tab="products">Products</button><button data-tab="settings">Settings</button></nav><a href="index.html">View store</a></header>
@@ -42,7 +42,7 @@ dialog{border:0;padding:20px;background:var(--bg);color:var(--ink);width:min(620
 <div class="stack" style="margin-top:36px"><h2>Phone notifications</h2><p>Get an alert on this phone when a customer writes, even with this page closed. Turn it on once on each phone.</p><button class="buy" id="push">Turn on for this phone</button><p id="pNote" role="status"></p><button class="plain" id="out">Sign out</button></div></section>
 </main>
 <dialog id="pd" aria-labelledby="pTitle"><form id="pf"><h2 id="pTitle" class="full"></h2>
-<div class="up full"><span id="prev"></span><label>Photo<input id="fPhoto" type="file" accept="image/*"></label></div>
+<div class="full"><div id="prev"></div><label>Photos and videos<input id="fPhoto" type="file" accept="image/*,video/mp4,video/webm,video/quicktime" multiple><span class="note">Up to 8. Videos up to 60 MB each. The first photo is the cover.</span></label></div>
 <label class="full">Name<input id="fName" required maxlength="120"></label>
 <label>Price<input id="fPrice" type="number" min="0" step="any" required></label><label>In stock<input id="fStock" type="number" min="0" step="1" required></label>
 <label>Department<select id="fCat"><option>Stoves</option><option>Fireplaces</option><option>Heaters</option><option>Fittings</option><option>Other</option></select></label><label>Fuel<select id="fFuel"><option value="">None</option><option>Coal</option><option>Wood</option><option>Pellet</option><option>Gas</option><option>Electric</option></select></label>
