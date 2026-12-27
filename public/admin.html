@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" data-admin="1"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Store admin</title>
+<meta name="claude:search" content="The owner side of an online store. The owner reads and answers customer chats, adds products with photos, prices and stock, and sets the shop name, currency and WhatsApp number. Navy bar, white panels, green buttons. Also: shop dashboard, back office, seller inbox.">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="admin.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10151f);--ink:light-dark(#1d2430,#eef2f8);--soft:light-dark(#566072,#aab5c6);--line:light-dark(#cfd5df,#374153);--pane:light-dark(#f2f4f9,#1a2230);--link:light-dark(#1263c4,#86bbff);--bad:light-dark(#b3201b,#ff9d96)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Arial,sans-serif;display:grid;grid-template-rows:auto minmax(0,1fr)}
+h1,h2,h3,p{margin:0}h1{font-size:22px}h2{font-size:26px;line-height:1.1}[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.buy{background:#1c7a35;color:#fff;border:0;border-radius:6px;min-height:46px;padding:0 20px;font-weight:600}.buy:disabled{opacity:.55}
+.plain{background:none;border:1px solid var(--soft);border-radius:6px;min-height:44px;padding:0 14px}.bad{color:var(--bad);border-color:currentColor}
+input,select,textarea{background:var(--bg);border:1px solid var(--soft);border-radius:6px;min-height:46px;padding:8px 12px;width:100%}label{font-weight:500}.note{color:var(--soft);font-size:14px;font-weight:400}
+header{background:#14275c;color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;padding:8px 16px 0}
+nav{display:flex}nav button{background:none;border:0;border-bottom:4px solid transparent;color:#fff;min-height:48px;padding:4px 14px 0}nav button[aria-pressed=true]{border-color:#fff;font-weight:600}
+.dot{justify-self:end;background:#c62020;color:#fff;border-radius:12px;padding:1px 8px;font-size:14px;font-weight:600}header a{color:#fff;margin-left:auto;padding:10px 0}
+main{overflow-y:auto}.page{max-width:1100px;margin:auto;padding:24px 16px 60px}.stack{display:grid;gap:16px;max-width:460px}
+#chats{display:grid;grid-template-columns:320px 1fr;height:100%}#list{border-right:1px solid var(--line);overflow-y:auto}
+#list button{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 16px}#list button[aria-current=true]{background:var(--pane)}#list span:nth-child(3){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#room{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100%;overflow:hidden}.rh{display:flex;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}.rh>div{flex:1}
+#log{overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}#log p{padding:10px 13px;border-radius:12px;max-width:80%;align-self:start;background:var(--pane);overflow-wrap:anywhere;white-space:pre-line}#log .me{align-self:end;background:#1257ab;color:#fff}
+.ord{border:1px solid var(--line);border-radius:10px;padding:12px;width:min(380px,90%)}.ord div{display:flex;justify-content:space-between;gap:10px}
+#rf{display:grid;grid-template-columns:1fr auto;gap:8px;padding:12px 16px;border-top:1px solid var(--line)}#empty{padding:32px 24px;color:var(--soft)}
+#back{display:none}@media(max-width:760px){#chats{grid-template-columns:1fr}#chats.open #list,#chats:not(.open) #side{display:none}#back{display:block}header h1{width:100%}header a{position:absolute;right:16px;top:0}}
+.row{display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}.th{width:72px;height:72px;background:#f0f2f7;border-radius:6px;display:block;object-fit:contain}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+dialog{border:0;padding:20px;background:var(--bg);color:var(--ink);width:min(620px,calc(100% - 20px));border-radius:10px;max-height:94dvh;overflow:auto}dialog::backdrop{background:#0a1020b3}
+#pf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#pf .full{grid-column:1/-1}.up{display:grid;grid-template-columns:120px 1fr;gap:14px;align-items:center}.up .th{width:120px;height:120px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);top:104px;background:#1d2430;color:#fff;border:1px solid #fff5;padding:12px 18px;border-radius:8px;z-index:9;max-width:calc(100% - 32px)}
+</style></head><body>
+<header id="bar" hidden><h1 id="shopName">Store admin</h1><nav aria-label="Sections"><button data-tab="chats">Chats <span class="dot" id="unread" hidden></span></button><button data-tab="products">Products</button><button data-tab="settings">Settings</button></nav><a href="index.html">View store</a></header>
+<main>
+<div class="page" id="gate" hidden><form id="lf" class="stack"><h2>Sign in to your store</h2><label>Email<input id="le" type="email" required autocomplete="username"></label><label>Password<input id="lp" type="password" required autocomplete="current-password"></label><button class="buy">Sign in</button><p id="lNote" role="status"></p></form></div>
+<section id="chats" hidden><div id="list"></div><div id="side" style="height:100%;overflow:hidden"><p id="empty">Pick a chat to read and reply.</p><div id="room" hidden><div class="rh"><button class="plain" id="back">Back</button><div><h3 id="cName"></h3><a id="cPhone" class="note"></a></div><button class="plain bad" id="block"></button></div><div id="log" role="log"></div><form id="rf"><input id="reply" maxlength="1000" autocomplete="off" placeholder="Write a reply" aria-label="Reply"><button class="buy">Send</button></form></div></div></section>
+<section id="products" class="page" hidden><div class="head"><h2>Products</h2><button class="buy" id="add">Add product</button></div><div id="rows"></div></section>
+<section id="settings" class="page" hidden><form id="sf" class="stack"><h2>Settings</h2><label>Shop name<input id="sName" required maxlength="60"></label><label>Currency<select id="sCur"><option>USD</option><option>XAF</option><option>ZAR</option><option>EUR</option><option>GBP</option><option>CAD</option><option>NGN</option></select></label><label>WhatsApp number<input id="sWa" inputmode="tel" placeholder="Country code first"><span class="note">Leave empty to hide the WhatsApp buttons.</span></label><button class="buy">Save settings</button></form>
+<div class="stack" style="margin-top:36px"><h2>Phone notifications</h2><p>Get an alert on this phone when a customer writes, even with this page closed. Turn it on once on each phone.</p><button class="buy" id="push">Turn on for this phone</button><p id="pNote" role="status"></p><button class="plain" id="out">Sign out</button></div></section>
+</main>
+<dialog id="pd" aria-labelledby="pTitle"><form id="pf"><h2 id="pTitle" class="full"></h2>
+<div class="up full"><span id="prev"></span><label>Photo<input id="fPhoto" type="file" accept="image/*"></label></div>
+<label class="full">Name<input id="fName" required maxlength="120"></label>
+<label>Price<input id="fPrice" type="number" min="0" step="any" required></label><label>In stock<input id="fStock" type="number" min="0" step="1" required></label>
+<label>Department<select id="fCat"><option>Stoves</option><option>Fireplaces</option><option>Heaters</option><option>Fittings</option><option>Other</option></select></label><label>Fuel<select id="fFuel"><option value="">None</option><option>Coal</option><option>Wood</option><option>Pellet</option><option>Gas</option><option>Electric</option></select></label>
+<label class="full">Heats up to (m²)<input id="fArea" type="number" min="0" step="1"></label><label class="full">Description<textarea id="fText" rows="3" maxlength="1500"></textarea></label>
+<p id="fNote" class="full bad" role="alert"></p><div class="full head" style="margin:0"><button class="plain" type="button" id="cancel">Cancel</button><button class="buy">Save product</button></div></form></dialog>
+<dialog id="dd" aria-labelledby="dTitle"><h2 id="dTitle"></h2><p style="margin:10px 0 18px">It disappears from the store straight away. This cannot be undone.</p><div class="head" style="margin:0"><button class="plain" id="dNo">Keep it</button><button class="plain bad" id="dYes">Delete product</button></div></dialog>
+<p id="toast" role="status" hidden></p>
+<script src="js/config.js"></script><script type="module" src="js/admin.js"></script></body></html>

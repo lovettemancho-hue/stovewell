@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stovewell heating store</title>
+<meta name="claude:search" content="An online store for stoves, heaters and fittings. Shoppers search, filter by fuel, room size and price, open product details, fill a cart, chat with the shop and prepare an order message for WhatsApp. White page with a navy top bar, outlined filter buttons, green cart buttons and drawn product pictures. Also: ecommerce storefront, home improvement shop, product catalogue.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10151f);--ink:light-dark(#1d2430,#eef2f8);--soft:light-dark(#566072,#aab5c6);--line:light-dark(#cfd5df,#374153);--pane:light-dark(#f2f4f9,#1a2230);--red:#14275c;--deep:#14275c;--sun:#1c7a35;--link:light-dark(#1263c4,#86bbff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2{line-height:1.05;font-weight:800}h2{font-size:32px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+.buy{background:var(--sun);color:#fff;border:0;border-radius:6px;min-height:46px;padding:0 20px;font-weight:600}.buy:hover{background:#155f29}.buy:disabled{background:var(--line);color:var(--soft);cursor:default}
+.plain{background:none;border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px}
+input,select,textarea{background:var(--bg);border:1px solid var(--soft);border-radius:6px;min-height:46px;padding:8px 12px;width:100%}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--pane);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px 28px;align-items:center;padding-block:12px}
+.logo{font-weight:800;font-size:25px;color:var(--ink);text-decoration:none;letter-spacing:-.02em}
+.promo{background:var(--deep);color:#fff;font-size:14px;padding-block:9px}
+#cartBtn{background:none;border:1px solid var(--soft);border-radius:6px;min-height:46px;padding:0 16px;font-weight:600;white-space:nowrap}
+#cats{display:flex;overflow-x:auto}#cats>div{display:flex;width:100%}
+#cats button{flex:none;background:none;border:0;border-bottom:3px solid transparent;min-height:46px;padding:4px 14px 0}#cats button[aria-pressed=true]{border-color:var(--link);font-weight:600}
+@media(max-width:600px){.top{grid-template-columns:1fr auto}.top form{grid-row:2;grid-column:1/-1}}
+</style>
+<div class="promo"><div class="w">Chat with us here to agree delivery and payment</div></div>
+<header><div class="w top"><a class="logo" id="logo" href="#shop">Stovewell</a>
+<form id="sf" role="search"><input id="q" type="search" placeholder="Search products" aria-label="Search products"></form>
+<button id="cartBtn">Cart (<span id="count">0</span>)</button></div>
+<nav id="cats" aria-label="Departments"><div class="w" id="catRow"></div></nav></header>
+
+
+<style>
+#shop{padding-block:26px 60px}.head{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between}
+.note{color:var(--soft);font-size:14px;margin-top:6px}
+.bar,#on{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.bar select{width:auto;max-width:100%}.bar>*{border-color:var(--soft);font-weight:500}#on:empty{display:none}#on button{background:var(--pane)}#on .all{background:none;border:0;color:var(--link);font-weight:600}
+.cols{margin-top:20px}
+#filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:20px;background:var(--pane);padding:18px;border-radius:8px;margin-bottom:20px}#filters:not(.open){display:none}fieldset{border:0;padding:0;margin:0}legend,#filters>label{font-weight:600}
+.ck{display:flex;gap:10px;align-items:center;min-height:44px}.ck input{width:20px;height:20px;min-height:0;accent-color:var(--link)}
+#max{padding:0;border:0;accent-color:var(--link)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px;align-content:start}
+.card{border:1px solid var(--line);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.pic{background:#f0f2f7;border:0;padding:12px;display:block;width:100%}.pic svg{display:block;width:100%;height:170px}
+.pic img{display:block;width:100%;height:170px;object-fit:contain;mix-blend-mode:multiply}
+.card>div{padding:14px;display:flex;flex-direction:column;flex:1;gap:5px}.card h3{font-size:16px;line-height:1.3}.card small{color:var(--soft);font-size:14px}.price{font-size:24px;font-weight:800}.card .buy{margin-top:auto}
+@media(max-width:480px){.card{display:grid;grid-template-columns:38% 1fr}.pic svg,.pic img{height:130px}}
+</style>
+<main id="shop" class="w"><div class="head"><div><h2 id="title">All products</h2><p class="note"><span id="n" aria-live="polite"></span> <span id="demo" hidden>Demo with sample products. <a href="admin.html" style="color:var(--link)">Open the admin side</a></span></p></div></div>
+<div class="bar"><button class="plain" id="fBtn" aria-expanded="false">Filters</button><select id="sort" aria-label="Sort products"><option value="f">Featured</option><option value="lo">Price, low to high</option><option value="hi">Price, high to low</option><option value="big">Largest area heated</option></select></div><div id="on"></div>
+<div class="cols"><div id="filters">
+<fieldset id="fuels"><legend>Fuel</legend></fieldset>
+<label>Room size<select id="area"><option value="0">Any size</option><option value="60">At least 60 m²</option><option value="120">At least 120 m²</option><option value="180">At least 180 m²</option></select></label>
+<label>Up to <span id="maxT"></span><input id="max" type="range" min="0" max="2500" step="50" value="2500"></label>
+<label class="ck"><input id="stock" type="checkbox">In stock only</label>
+<button class="plain" id="clear">Clear filters</button></div>
+<div id="grid"></div></div></main>
+
+<style>
+.help{background:var(--pane);padding-block:44px}.help .w{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:28px}.help h2{grid-column:1/-1}.help h3{font-size:20px;margin-bottom:4px}
+footer{background:var(--deep);color:#fff;padding-block:26px}footer .w{display:flex;flex-wrap:wrap;gap:10px 40px;justify-content:space-between}
+</style>
+<section class="help"><div class="w"><h2>Choosing the right heater</h2>
+<div><h3>Match the room</h3><p>Pick a stove rated for the area you heat. One that is too large gets run low, which soots up the flue.</p></div>
+<div><h3>Plan the flue</h3><p>Coal, wood and pellet stoves need a sound flue to the outside. Have a qualified installer check it first.</p></div>
+<div><h3>Fit a CO alarm</h3><p>Every fuel-burning heater can give off carbon monoxide. Put an alarm in the room and test it often.</p></div></div></section>
+<footer><div class="w"><strong id="fname">Stovewell</strong><span>No payments are taken on this page.</span></div></footer>
+
+<style>
+dialog{border:0;padding:0;background:var(--bg);color:var(--ink);width:min(760px,calc(100% - 24px));border-radius:10px;max-height:92dvh;overflow:auto}dialog::backdrop{background:#1b0a08b3}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line)}.dh h2{font-size:24px}
+.db{padding:20px;display:grid;gap:16px}#pd .db{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}#pd .pic{border-radius:8px}
+dl{margin:14px 0;display:grid;grid-template-columns:auto 1fr;gap:6px 18px}dt{color:var(--soft)}dd{margin:0;font-weight:500}
+#cd{margin:0 0 0 auto;height:100dvh;max-height:none;border-radius:0;width:min(460px,100%)}
+.line{display:grid;grid-template-columns:70px 1fr auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px}.line img{object-fit:contain}.line svg,.line img{background:#f0f2f7;border-radius:6px;width:70px;height:70px}.qty{display:flex;align-items:center;gap:10px;margin-top:6px}.qty button{width:44px;padding:0}
+.tot{display:flex;justify-content:space-between;font-size:22px;font-weight:800}
+#co{display:grid;gap:12px}pre{white-space:pre-wrap;background:var(--pane);padding:14px;border-radius:6px;margin:0;font:15px/1.5 Archivo,Arial,sans-serif;overflow-wrap:anywhere}
+a.buy{display:grid;place-items:center;text-decoration:none}
+</style>
+<dialog id="pd" aria-labelledby="pt"><div class="dh"><h2 id="pt"></h2><button class="plain" data-close>Close</button></div><div class="db" id="pb"></div></dialog>
+<dialog id="cd" aria-labelledby="ct"><div class="dh"><h2 id="ct">Your cart</h2><button class="plain" data-close>Close</button></div><div class="db"><div id="lines" style="display:grid;gap:14px"></div>
+<div id="pay" style="display:grid;gap:16px"><p class="tot"><span>Total</span><span id="total"></span></p>
+<form id="co"><label>Name<input id="nm" required autocomplete="name"></label><label>Phone<input id="ph" type="tel" required autocomplete="tel"></label><label>Delivery address<textarea id="ad" rows="2" required autocomplete="street-address"></textarea></label><button class="buy">Send order in chat</button><button class="plain" id="wa" type="submit" hidden>Send order on WhatsApp</button><p class="note" id="coNote" role="status">Nothing is charged here. We agree payment and delivery with you in the chat.</p></form>
+</div></div></dialog>
+
+<style>
+#chatBtn{position:fixed;right:16px;bottom:16px;z-index:6;width:64px;height:64px;border-radius:50%;border:1px solid var(--line);background:var(--bg);box-shadow:0 4px 18px #0005;display:grid;place-items:center}#chatBtn svg{width:34px}
+#chat{position:fixed;right:16px;bottom:92px;z-index:7;width:min(380px,calc(100% - 32px));height:min(560px,calc(100dvh - 110px));background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 40px #0006;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+#chat .dh{background:var(--deep);color:#fff;padding:12px 16px;border:0}#chat .dh h2{font-size:18px}#chat .dh p{font-size:14px}#chat .dh .plain{border-color:#fff8}
+#log{overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+#log p{padding:10px 13px;border-radius:12px;max-width:86%;background:var(--pane);overflow-wrap:anywhere;white-space:pre-line}#log .me{align-self:end;background:#1257ab;color:#fff}
+.ord{border:1px solid var(--line);border-radius:10px;padding:12px;align-self:end;width:86%}.ord div{display:flex;justify-content:space-between;gap:10px}.ord b:last-child{white-space:nowrap}
+#hi{padding:14px;display:grid;gap:12px;align-content:start;overflow-y:auto}#waChat{border-top:1px solid var(--line);padding:10px 14px;color:var(--link);font-weight:600;text-align:center}
+#dot{position:absolute;top:-4px;right:-4px;background:#c62020;color:#fff;border-radius:12px;min-width:24px;height:24px;font-weight:600;font-size:14px;line-height:24px;padding:0 6px}
+#cf{display:grid;grid-template-columns:1fr auto;gap:8px;padding:10px 14px 14px;border-top:1px solid var(--line)}
+@media(max-width:480px){#chat{right:0;bottom:0;width:100%;height:min(88dvh,640px);border-radius:12px 12px 0 0}}
+footer{padding-bottom:96px}
+</style>
+<button id="chatBtn" aria-label="Chat with us" aria-expanded="false" aria-controls="chat"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#1257ab" d="M6 5h28a4 4 0 0 1 4 4v17a4 4 0 0 1-4 4H20l-9 8v-8H6a4 4 0 0 1-4-4V9a4 4 0 0 1 4-4z"/><g fill="#fff"><circle cx="12" cy="18" r="2.6"/><circle cx="20" cy="18" r="2.6"/><circle cx="28" cy="18" r="2.6"/></g></svg><span id="dot" hidden></span></button>
+<section id="chat" hidden aria-label="Chat"><div class="dh"><div><h2>Chat with us</h2><p>A person from the shop replies here.</p></div><button class="plain" id="chatX">Close</button></div>
+<form id="hi"><label>Name<input id="hn" required maxlength="80" autocomplete="name"></label><label>Phone<input id="hp" type="tel" required maxlength="30" autocomplete="tel"></label><label>Message<textarea id="hm" rows="3" required maxlength="1000"></textarea></label><button class="buy">Start chat</button><p class="note" id="hiNote" role="status">We use your phone number only to reach you about your question or order.</p></form>
+<div id="room" hidden style="display:grid;grid-template-rows:minmax(0,1fr) auto auto"><div id="log" role="log" aria-live="polite"></div><p class="note" id="cNote" role="status" style="padding:0 14px 8px">Never send a card number, PIN or password in chat.</p>
+<form id="cf"><input id="cm" autocomplete="off" maxlength="1000" placeholder="Message" aria-label="Message"><button class="buy">Send</button></form></div>
+<a id="waChat" target="_blank" rel="noopener" hidden>Chat on WhatsApp instead</a></section>
+
+<script src="js/config.js"></script>
+<script type="module" src="js/store.js"></script></body></html>
